@@ -366,11 +366,15 @@ namespace PvZH_Mod_Deck_Builder
                 "New Deck", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (dialogResult == DialogResult.Yes)
             {
-                Deck.Clear();
-                LoadStrategyDeck([], "", 0);
-                DeckSaver.FileName = "";
-                UAH.UnloadBundle();
+                LoadEmptyDeck();
             }
+        }
+        void LoadEmptyDeck()
+        {
+            Deck.Clear();
+            LoadStrategyDeck([], "", 0);
+            DeckSaver.FileName = "";
+            UAH.UnloadBundle();
         }
         void CardSearch_PageChanged()
         {
@@ -488,8 +492,8 @@ namespace PvZH_Mod_Deck_Builder
 
         private void UnityAssetLoader_FileOk(object sender, CancelEventArgs e)
         {
-            UAH.LoadDecksFromDataAssets(UnityAssetLoader.FileName, out bool success, out List<BundleDeck> decks);
-            if (success)
+            UAH.LoadDecksFromBundle(UnityAssetLoader.FileName, out List<BundleDeck> decks);
+            if (decks.Count > 0)
             {
                 AllBundleDecks.Clear();
                 DisplayedBundleDecks.Clear();
@@ -508,11 +512,16 @@ namespace PvZH_Mod_Deck_Builder
                     DeckTypeComboBox.SelectedItem = DeckTypeComboBox.Items[1];
                 }
             }
+            else 
+            {
+                LoadEmptyDeck();
+                MessageBox.Show("Could not find any decks in this bundle!", "ERROR!", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         private void ReloadBundleDecksAfterSelfSave()
         {
-            UAH.LoadDecksFromDataAssets(UnityAssetLoader.FileName, out bool success, out List<BundleDeck> decks);
-            if (success)
+            UAH.LoadDecksFromBundle(UnityAssetLoader.FileName, out List<BundleDeck> decks);
+            if (decks.Count > 0)
             {
                 int selected = DeckSearchList.SelectedIndex;
                 AllBundleDecks.Clear();
@@ -521,6 +530,11 @@ namespace PvZH_Mod_Deck_Builder
                 DeckSearch_PageChanged();
                 DeckSearchList.SelectedItem = DeckSearchList.Items[selected];
                 DeckSearchList_SelectedIndexChanged(new(), new());
+            }
+            else
+            {
+                LoadEmptyDeck();
+                MessageBox.Show("Could not find any decks in this bundle!", "ERROR!", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         private void loadBundleToolStripMenuItem_Click(object sender, EventArgs e)

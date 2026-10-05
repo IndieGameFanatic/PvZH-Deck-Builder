@@ -13,13 +13,13 @@ namespace PvZH_Mod_Deck_Builder
         AssetsFileInstance AssetFileInstance;
         AssetsFile AssetFile;
         List<BundleDeck> Decks = [];
-        internal void LoadDecksFromDataAssets(string FilePath, out bool success, out List<BundleDeck> OutputDecks)
+        internal void LoadDecksFromBundle(string FilePath, out List<BundleDeck> OutputDecks)
         {
-            success = false;
             OutputDecks = [];
             UnloadBundle();
             try
             {
+                bool IsStrategy = true;
                 BundleInstance = Manager.LoadBundleFile(FilePath, true);
                 Bundle = BundleInstance.file;
                 AssetFileInstance = Manager.LoadAssetsFileFromBundle(BundleInstance, 0, false);
@@ -35,10 +35,9 @@ namespace PvZH_Mod_Deck_Builder
                         {
                             var JsonDeck = JsonSerializer.Deserialize<JsonAIDeck>(script);
                             var cards = CardsStorage.GetCardsByIDs(JsonDeck.MainDeckCardIds);
-                            this.Decks.Add(new BundleDeck(texInfo, texBase, cards, false));
+                            this.Decks.Add(new BundleDeck(texInfo, texBase, cards, !IsStrategy));
                         }
                     }
-                    success = true;
                 }
                 else
                 {
@@ -46,24 +45,27 @@ namespace PvZH_Mod_Deck_Builder
                     {
                         var monoBase = Manager.GetBaseField(AssetFileInstance, monoInfo);
                         List<int> CardIDs = [];
+
+                        if (monoBase["Cards.CardEntries.Array"].IsDummy) continue;
+
                         foreach (AssetTypeValueField Card in monoBase["Cards.CardEntries.Array"])
                         {
                             int id = Card["CardGuid"].AsInt;
                             int copies = Card["NumCopies"].AsInt;
                             for (int i = 0; i < copies; i++) CardIDs.Add(id);
                         }
+
                         var cards = CardsStorage.GetCardsByIDs(CardIDs.ToArray());
-                        this.Decks.Add(new BundleDeck(monoInfo, monoBase, cards, true));
+                        this.Decks.Add(new BundleDeck(monoInfo, monoBase, cards, IsStrategy));
                     }
-                    success = true;
                 }
                 Decks = Decks.OrderBy(x => x.Name).ToList();
-                if (success) OutputDecks = Decks;
+                OutputDecks = Decks;
             }
             catch (Exception e)
             {
                 MessageBox.Show(e.Message, "ERROR!", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                UnloadBundle();
+                OutputDecks.Clear();
             }
         }
         internal void SaveBundle(string path, out bool SelfSave)
