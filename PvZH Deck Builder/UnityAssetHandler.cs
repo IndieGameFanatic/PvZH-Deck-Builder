@@ -31,7 +31,13 @@ namespace PvZH_Mod_Deck_Builder
                     {
                         var texBase = Manager.GetBaseField(AssetFileInstance, texInfo);
                         string script = texBase["m_Script"].AsString;
-                        if (script.Contains("MainDeckCardIds"))
+                        string name = texBase["m_Name"].AsString;
+
+                        bool CanEdit = script.Contains("MainDeckCardIds");
+                        CanEdit &= !name.Contains("FTUE");
+                        CanEdit &= !name.Contains("botd");
+
+                        if (CanEdit)
                         {
                             var JsonDeck = JsonSerializer.Deserialize<JsonAIDeck>(script);
                             var cards = CardsStorage.GetCardsByIDs(JsonDeck.MainDeckCardIds);
@@ -44,9 +50,10 @@ namespace PvZH_Mod_Deck_Builder
                     foreach (var monoInfo in AssetFile.GetAssetsOfType(AssetClassID.MonoBehaviour))
                     {
                         var monoBase = Manager.GetBaseField(AssetFileInstance, monoInfo);
-                        List<int> CardIDs = [];
 
                         if (monoBase["Cards.CardEntries.Array"].IsDummy) continue;
+
+                        List<int> CardIDs = [];
 
                         foreach (AssetTypeValueField Card in monoBase["Cards.CardEntries.Array"])
                         {

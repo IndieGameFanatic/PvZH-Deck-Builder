@@ -514,8 +514,8 @@ namespace PvZH_Mod_Deck_Builder
             }
             else 
             {
-                LoadEmptyDeck();
                 MessageBox.Show("Could not find any decks in this bundle!", "ERROR!", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                LoadEmptyDeck();
             }
         }
         private void ReloadBundleDecksAfterSelfSave()
@@ -533,8 +533,8 @@ namespace PvZH_Mod_Deck_Builder
             }
             else
             {
-                LoadEmptyDeck();
                 MessageBox.Show("Could not find any decks in this bundle!", "ERROR!", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                LoadEmptyDeck();
             }
         }
         private void loadBundleToolStripMenuItem_Click(object sender, EventArgs e)
